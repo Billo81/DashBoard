@@ -148,7 +148,7 @@ function disegnaGrafico(valori, o) {
   for (let h = 0; h < 24; h++) {
        // linea verticale di griglia: più marcata ogni 6 ore, sottilissima nelle altre
     const marcata = h % 6 === 0;
-    svg += `<line x1="${x(h)}" x2="${x(h)}" y1="${su}" y2="${su + alt + 3}" stroke="${marcata ? "#555" : "#333"}" stroke-width="${marcata ? 0.8 : 0.5}"/>`;
+        svg += `<line x1="${x(h)}" x2="${x(h)}" y1="${su}" y2="${su + alt + 3}" stroke="${marcata ? "#888" : "#5c5c61"}" stroke-width="${marcata ? 1 : 0.7}"/>`;
     // numero dell'ora: più evidente ogni 6 ore (0, 6, 12, 18)
     const evidenziata = h % 6 === 0;
     svg += `<text x="${x(h)}" y="${H - 6}" text-anchor="middle" fill="${evidenziata ? "#ccc" : "#888"}" font-size="8" ${evidenziata ? 'font-weight="600"' : ""}>${h}</text>`;
