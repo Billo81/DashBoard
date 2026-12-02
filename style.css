@@ -1,46 +1,69 @@
-body { margin:0; background:#111; color:#eee; font-family:sans-serif; }
-..griglia { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto 1fr;
-           gap:12px; min-height:100vh; padding:12px; box-sizing:border-box; }
-#meteo { grid-column:1 / 3; }
-section { background:#1c1c1e; border-radius:12px; padding:12px; overflow:hidden; }
+/* ===== Base: la pagina occupa esattamente lo schermo ===== */
+html { font-size: clamp(11px, 1.7vh, 18px); } /* i testi scalano con l'altezza */
+body {
+  margin: 0; background: #111; color: #eee; font-family: sans-serif;
+  height: 100vh; height: 100dvh; overflow: hidden;
+}
 
+/* ===== Griglia: tablet in orizzontale ===== */
+.griglia {
+  display: grid; height: 100%; box-sizing: border-box; padding: 10px; gap: 10px;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: auto 1fr 1fr;
+  grid-template-areas:
+    "meteo    orologio"
+    "dettagli mappa"
+    "dettagli titoli";
+}
+section { background: #1c1c1e; border-radius: 12px; padding: 10px; overflow: hidden; min-height: 0; min-width: 0; }
+#meteo    { grid-area: meteo; }
+#orologio { grid-area: orologio; }
+#dettagli { grid-area: dettagli; }
+#mappa    { grid-area: mappa; }
+#titoli   { grid-area: titoli; }
+
+/* ===== Orologio ===== */
+#orologio { display: flex; flex-direction: column; justify-content: center; text-align: center;
+            background: #1c1c1e; border-radius: 12px; padding: 10px; }
+#orologio-ora { font-size: 4.5rem; font-weight: 600; line-height: 1; }
+#orologio-data { color: #aaa; text-transform: capitalize; margin-top: 6px; font-size: 1.2rem; }
 
 /* ===== Blocco meteo ===== */
-#meteo { display: flex; flex-direction: column; justify-content: space-between; }
-
+#meteo { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .meteo-sopra { display: flex; justify-content: space-between; align-items: center; }
-
-.adesso { display: flex; align-items: center; gap: 16px; }
-.icona-grande { font-size: 4rem; }
-.temp-grande { font-size: 3.5rem; font-weight: 600; line-height: 1; }
-.descrizione { color: #aaa; margin-top: 4px; }
-
-.sole { font-size: 1.3rem; line-height: 1.8; text-align: right; }
-.sole strong { font-size: 1.6rem; }
-
-.settimana { display: flex; gap: 8px; }
-.giorno { flex: 1; background: #2a2a2d; border-radius: 10px; padding: 10px 4px; text-align: center; }
-.nome-giorno { text-transform: capitalize; color: #aaa; }
-.icona-giorno { font-size: 2rem; margin: 4px 0; }
-.temp-max { font-weight: 600; font-size: 1.2rem; }
-.temp-min { color: #888; }
-.pioggia { font-size: 0.85rem; color: #6cb4ff; margin-top: 4px; }
-
-/* ===== Orologio e località ===== */
-#orologio { grid-column: 1 / 3; text-align: center; }
-#orologio-ora { font-size: 4rem; font-weight: 600; line-height: 1; }
-#orologio-data { color: #aaa; text-transform: capitalize; margin-top: 4px; }
 .localita { font-size: 1.4rem; color: #6cb4ff; }
+.adesso { display: flex; align-items: center; gap: 12px; }
+.icona-grande { font-size: 3.5rem; }
+.temp-grande { font-size: 3rem; font-weight: 600; line-height: 1; }
+.descrizione { color: #aaa; margin-top: 4px; }
+.sole { font-size: 1.1rem; line-height: 1.7; text-align: right; }
+.sole strong { font-size: 1.3rem; }
+.settimana { display: flex; gap: 6px; }
+.giorno { flex: 1; background: #2a2a2d; border-radius: 10px; padding: 6px 2px; text-align: center; }
+.nome-giorno { text-transform: capitalize; color: #aaa; }
+.icona-giorno { font-size: 1.8rem; margin: 2px 0; }
+.temp-max { font-weight: 600; font-size: 1.1rem; }
+.temp-min { color: #888; }
+.pioggia { font-size: 0.8rem; color: #6cb4ff; margin-top: 2px; }
 
 /* ===== Dettagli oggi / domani ===== */
-#dettagli { grid-column: 1 / 3; display: flex; gap: 12px; }
-.scheda-giorno { flex: 1; min-width: 0; background: #2a2a2d; border-radius: 10px; padding: 12px; }
+#dettagli { display: flex; gap: 10px; }
+.scheda-giorno { flex: 1; min-width: 0; min-height: 0; background: #2a2a2d; border-radius: 10px;
+                 padding: 10px; display: flex; flex-direction: column; }
 .scheda-titolo { display: flex; justify-content: space-between; align-items: center;
-                 font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
+                 font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; }
 .scheda-meteo { font-size: 1rem; font-weight: 400; color: #aaa; }
-.dati-giorno { display: flex; flex-wrap: wrap; gap: 6px 16px; color: #ccc; font-size: 0.95rem; margin-bottom: 8px; }
-.titolo-grafico { color: #888; font-size: 0.85rem; margin-top: 6px; }
-.grafico { width: 100%; height: auto; display: block; }
+.dati-giorno { display: flex; flex-wrap: wrap; gap: 4px 14px; color: #ccc; font-size: 0.9rem; margin-bottom: 6px; }
+.titolo-grafico { color: #888; font-size: 0.8rem; margin-top: 4px; }
+/* i grafici si prendono lo spazio rimasto, in parti uguali */
+.grafico { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
 
-/* Mappa e titoli: altezza minima, per non restare troppo schiacciati */
-#mappa, #titoli { min-height: 350px; }
+/* ===== Tablet in verticale: una sola colonna ===== */
+@media (orientation: portrait) {
+  .griglia {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1.4fr 1fr 1fr;
+    grid-template-areas: "orologio" "meteo" "dettagli" "mappa" "titoli";
+  }
+  #orologio-ora { font-size: 3.5rem; }
+}
