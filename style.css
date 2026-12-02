@@ -1,0 +1,46 @@
+body { margin:0; background:#111; color:#eee; font-family:sans-serif; }
+..griglia { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto 1fr;
+           gap:12px; min-height:100vh; padding:12px; box-sizing:border-box; }
+#meteo { grid-column:1 / 3; }
+section { background:#1c1c1e; border-radius:12px; padding:12px; overflow:hidden; }
+
+
+/* ===== Blocco meteo ===== */
+#meteo { display: flex; flex-direction: column; justify-content: space-between; }
+
+.meteo-sopra { display: flex; justify-content: space-between; align-items: center; }
+
+.adesso { display: flex; align-items: center; gap: 16px; }
+.icona-grande { font-size: 4rem; }
+.temp-grande { font-size: 3.5rem; font-weight: 600; line-height: 1; }
+.descrizione { color: #aaa; margin-top: 4px; }
+
+.sole { font-size: 1.3rem; line-height: 1.8; text-align: right; }
+.sole strong { font-size: 1.6rem; }
+
+.settimana { display: flex; gap: 8px; }
+.giorno { flex: 1; background: #2a2a2d; border-radius: 10px; padding: 10px 4px; text-align: center; }
+.nome-giorno { text-transform: capitalize; color: #aaa; }
+.icona-giorno { font-size: 2rem; margin: 4px 0; }
+.temp-max { font-weight: 600; font-size: 1.2rem; }
+.temp-min { color: #888; }
+.pioggia { font-size: 0.85rem; color: #6cb4ff; margin-top: 4px; }
+
+/* ===== Orologio e località ===== */
+#orologio { grid-column: 1 / 3; text-align: center; }
+#orologio-ora { font-size: 4rem; font-weight: 600; line-height: 1; }
+#orologio-data { color: #aaa; text-transform: capitalize; margin-top: 4px; }
+.localita { font-size: 1.4rem; color: #6cb4ff; }
+
+/* ===== Dettagli oggi / domani ===== */
+#dettagli { grid-column: 1 / 3; display: flex; gap: 12px; }
+.scheda-giorno { flex: 1; min-width: 0; background: #2a2a2d; border-radius: 10px; padding: 12px; }
+.scheda-titolo { display: flex; justify-content: space-between; align-items: center;
+                 font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
+.scheda-meteo { font-size: 1rem; font-weight: 400; color: #aaa; }
+.dati-giorno { display: flex; flex-wrap: wrap; gap: 6px 16px; color: #ccc; font-size: 0.95rem; margin-bottom: 8px; }
+.titolo-grafico { color: #888; font-size: 0.85rem; margin-top: 6px; }
+.grafico { width: 100%; height: auto; display: block; }
+
+/* Mappa e titoli: altezza minima, per non restare troppo schiacciati */
+#mappa, #titoli { min-height: 350px; }
