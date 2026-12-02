@@ -145,9 +145,13 @@ function disegnaGrafico(valori, o) {
   }
 
   // Etichette delle ore sotto il grafico
-  [0, 6, 12, 18, 23].forEach((h) => {
-    svg += `<text x="${x(h)}" y="${H - 6}" text-anchor="middle" fill="#888" font-size="10">${h}h</text>`;
-  });
+  for (let h = 0; h < 24; h++) {
+    // piccolo trattino sull'asse per ogni ora
+    svg += `<line x1="${x(h)}" x2="${x(h)}" y1="${su + alt}" y2="${su + alt + 3}" stroke="#666" stroke-width="0.5"/>`;
+    // numero dell'ora: più evidente ogni 6 ore (0, 6, 12, 18)
+    const evidenziata = h % 6 === 0;
+    svg += `<text x="${x(h)}" y="${H - 6}" text-anchor="middle" fill="${evidenziata ? "#ccc" : "#888"}" font-size="8" ${evidenziata ? 'font-weight="600"' : ""}>${h}</text>`;
+  }
 
   // Linea dei valori (e area colorata sotto, se richiesta)
   const punti = valori.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
