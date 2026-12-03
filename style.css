@@ -8,25 +8,24 @@ body {
 /* ===== Griglia: tablet in orizzontale ===== */
 .griglia {
   display: grid; height: 100%; box-sizing: border-box; padding: 10px; gap: 10px;
-  grid-template-columns: 1.6fr 1fr;
-  grid-template-rows: auto 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: auto 1fr 0.7fr;
   grid-template-areas:
-    "meteo    orologio"
-    "dettagli mappa"
-    "dettagli titoli";
+    "meteo     titoli"
+    "dettagli  titoli"
+    "mappa     titoli";
 }
 section { background: #1c1c1e; border-radius: 12px; padding: 10px; overflow: hidden; min-height: 0; min-width: 0; }
 #meteo    { grid-area: meteo; }
-#orologio { grid-area: orologio; }
 #dettagli { grid-area: dettagli; }
 #mappa    { grid-area: mappa; }
 #titoli   { grid-area: titoli; }
 
-/* ===== Orologio ===== */
-#orologio { display: flex; flex-direction: column; justify-content: center; text-align: center;
-            background: #1c1c1e; border-radius: 12px; padding: 10px; }
-#orologio-ora { font-size: 4.5rem; font-weight: 600; line-height: 1; }
-#orologio-data { color: #aaa; text-transform: capitalize; margin-top: 6px; font-size: 1.2rem; }
+/* ===== Orologio dentro il meteo ===== */
+.orologio-inline { text-align: center; }
+#orologio-ora { font-size: 3.2rem; font-weight: 600; line-height: 1; }
+#orologio-data { color: #aaa; text-transform: capitalize; margin-top: 4px; font-size: 1rem; }
+.dettaglio-ora { color: #888; font-size: 0.8rem; margin-top: 3px; }
 
 /* ===== Blocco meteo ===== */
 #meteo { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
@@ -62,8 +61,27 @@ section { background: #1c1c1e; border-radius: 12px; padding: 10px; overflow: hid
 @media (orientation: portrait) {
   .griglia {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1.4fr 1fr 1fr;
-    grid-template-areas: "orologio" "meteo" "dettagli" "mappa" "titoli";
+    grid-template-rows: auto 1.2fr 0.8fr 2fr;
+    grid-template-areas: "meteo" "dettagli" "mappa" "titoli";
   }
-  #orologio-ora { font-size: 3.5rem; }
+  #orologio-ora { font-size: 2.6rem; }
 }
+
+/* ===== Grafici titoli ===== */
+#titoli {
+  padding: 4px; display: grid; gap: 4px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+}
+.cella-titolo { min-height: 0; min-width: 0; border-radius: 8px; overflow: hidden; }
+.cella-titolo:last-child { grid-column: 1 / 3; }   /* il quinto grafico occupa tutta la riga */
+.cella-titolo .tradingview-widget-container,
+.cella-titolo .tradingview-widget-container__widget { width: 100%; height: 100%; }
+
+/* ===== Mappa ===== */
+#mappa { position: relative; padding: 0; }
+#mappa-mappa { width: 100%; height: 100%; background: #1c1c1e; }
+#mappa-info { position: absolute; top: 8px; left: 8px; z-index: 1000; line-height: 1.4;
+              background: rgba(28,28,30,0.88); border-radius: 8px; padding: 6px 10px; font-size: 0.95rem; }
+#mappa-info .tempo { font-size: 1.6rem; font-weight: 600; }
+.leaflet-container { font-family: inherit; }

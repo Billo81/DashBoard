@@ -7,7 +7,10 @@ const NOME_LOCALITA = "Almese";   // Nome della località da mostrare nella pagi
 // ============================================
 // Traduce il codice numerico del meteo in icona + testo
 // ============================================
-function decodificaMeteo(codice) {
+function decodificaMeteo(codice, giorno = true) {
+  // di notte, con cielo sereno o poco nuvoloso, mostra la luna
+  if (!giorno && codice === 0) return ["🌙", "Sereno"];
+  if (!giorno && (codice === 1 || codice === 2)) return ["🌙", "Poco nuvoloso"];
   if (codice === 0) return ["☀️", "Sereno"];
   if (codice === 1 || codice === 2) return ["🌤️", "Poco nuvoloso"];
   if (codice === 3) return ["☁️", "Coperto"];
@@ -40,7 +43,7 @@ async function aggiornaMeteo() {
     "https://api.open-meteo.com/v1/forecast" +
     "?latitude=" + LATITUDINE +
     "&longitude=" + LONGITUDINE +
-    "&current=temperature_2m,apparent_temperature,weather_code" +
+        "&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,precipitation,is_day" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
     "precipitation_probability_max,sunrise,sunset" +
     "&timezone=Europe%2FRome&forecast_days=7";
@@ -53,7 +56,7 @@ async function aggiornaMeteo() {
 
     const adesso = dati.current;
     const giorni = dati.daily;
-    const [iconaOra, testoOra] = decodificaMeteo(adesso.weather_code);
+       const [iconaOra, testoOra] = decodificaMeteo(adesso.weather_code, adesso.is_day === 1);
 
     // Costruisce la riga dei 7 giorni
     let htmlGiorni = "";
@@ -77,8 +80,14 @@ async function aggiornaMeteo() {
           <div class="icona-grande">${iconaOra}</div>
           <div>
             <div class="temp-grande">${Math.round(adesso.temperature_2m)}°</div>
-            <div class="descrizione">${testoOra} · percepita ${Math.round(adesso.apparent_temperature)}°</div>
+             <div class="descrizione">${testoOra} · percepita ${Math.round(adesso.apparent_temperature)}°</div>
+            <div class="dettaglio-ora">💧 ${adesso.relative_humidity_2m}% · 💨 ${Math.round(adesso.wind_speed_10m)} km/h · 🌧️ ${adesso.precipitation} mm</div>
+            <div class="dettaglio-ora">Aggiornato alle ${soloOra(adesso.time)}</div>
           </div>
+        </div>
+        <div class="orologio-inline">
+          <div id="orologio-ora"></div>
+          <div id="orologio-data"></div>
         </div>
         <div class="sole">
           <div>🌅 Alba <strong>${soloOra(giorni.sunrise[0])}</strong></div>
@@ -86,6 +95,7 @@ async function aggiornaMeteo() {
         </div>
       </div>
       <div class="settimana">${htmlGiorni}</div>`;
+          aggiornaOrologio();   // ridisegna l'ora appena il blocco meteo è stato riscritto
   } catch (errore) {
     contenitore.innerHTML = "<p>Meteo non disponibile, riprovo tra poco…</p>";
     console.error("Errore meteo:", errore);
@@ -102,11 +112,13 @@ setInterval(aggiornaMeteo, 30 * 60 * 1000);
 // Orologio e data: si aggiorna ogni minuto
 // ============================================
 function aggiornaOrologio() {
+  const elOra = document.getElementById("orologio-ora");
+  const elData = document.getElementById("orologio-data");
+  if (!elOra || !elData) return;   // il blocco meteo non è ancora stato creato: riprovo dopo
+
   const ora = new Date();
-  const orario = ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-  const data = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  document.getElementById("orologio-ora").textContent = orario;
-  document.getElementById("orologio-data").textContent = data;
+  elOra.textContent = ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  elData.textContent = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 }
 
 aggiornaOrologio();
@@ -266,3 +278,160 @@ async function aggiornaDettagli() {
 
 aggiornaDettagli();
 setInterval(aggiornaDettagli, 30 * 60 * 1000);
+
+
+// ============================================
+// GRAFICI TRADINGVIEW (candele settimanali)
+// ============================================
+const TITOLI = [
+ 
+  { simbolo: "BITSTAMP:BTCUSD", nome: "Bitcoin" },
+  { simbolo: "OANDA:XAUUSD",   nome: "Oro" },
+  { simbolo: "MIL:TRN",        nome: "Terna" },
+  { simbolo: "NYSE:BRK.B",     nome: "Berkshire Hathaway" },
+  { simbolo: "NASDAQ:QQQ",     nome: "Nasdaq 100" },
+];
+
+function creaGraficiTitoli() {
+  const contenitore = document.getElementById("titoli");
+  contenitore.innerHTML = "";
+
+  TITOLI.forEach((t) => {
+    const cella = document.createElement("div");
+    cella.className = "cella-titolo";
+
+    const widget = document.createElement("div");
+    widget.className = "tradingview-widget-container";
+
+    const interno = document.createElement("div");
+    interno.className = "tradingview-widget-container__widget";
+    widget.appendChild(interno);
+
+    // TradingView legge le impostazioni scritte dentro il tag script
+    const script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      autosize: true,
+      symbol: t.simbolo,
+      interval: "W",              // W = settimanale
+      timezone: "Europe/Rome",
+      theme: "dark",
+      style: "1",                 // 1 = candele, 2 = linea
+      locale: "it",
+      backgroundColor: "#1c1c1e",
+      allow_symbol_change: false,
+      hide_side_toolbar: true,
+      hide_top_toolbar: true,
+      hide_volume: true,
+      save_image: false,
+      calendar: false,
+      support_host: "https://www.tradingview.com",
+    });
+    widget.appendChild(script);
+
+    cella.appendChild(widget);
+    contenitore.appendChild(cella);
+  });
+}
+
+creaGraficiTitoli();
+
+// ============================================
+// MAPPA CASA-LAVORO CON TRAFFICO (TomTom + Leaflet)
+// ============================================
+const TOMTOM_KEY = "qlU4whslYsOBQnwBgafMJHGUUMcrK3B5";
+const CASA   = { lat: 45.1201, lon: 7.4022 };   // SOSTITUISCI con un punto vicino a casa
+const LAVORO = { lat: 45.1521, lon: 7.6580 };   // SOSTITUISCI con le coordinate del lavoro
+const ORA_CAMBIO_DIREZIONE = 13;   // prima delle 13 mostra Casa→Lavoro, dopo Lavoro→Casa
+
+let mappa, livelloTraffico, lineaPercorso;
+let primoAdattamento = true;
+
+function adattaVista() {
+  if (lineaPercorso) mappa.fitBounds(lineaPercorso.getBounds(), { padding: [30, 30] });
+}
+
+// Ricrea il livello del traffico (il parametro "t" evita le immagini vecchie in cache)
+function aggiornaTraffico() {
+  if (livelloTraffico) mappa.removeLayer(livelloTraffico);
+  livelloTraffico = L.tileLayer(
+    `https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.png?key=${TOMTOM_KEY}&t=${Date.now()}`,
+    { maxZoom: 18, opacity: 0.9, zIndex: 5 }
+  ).addTo(mappa);
+}
+
+function creaMappa() {
+  const el = document.getElementById("mappa");
+  el.innerHTML = '<div id="mappa-mappa"></div><div id="mappa-info">Caricamento…</div>';
+
+  mappa = L.map("mappa-mappa", { zoomControl: false });
+  mappa.setView([CASA.lat, CASA.lon], 11);
+
+  // Mappa di base in versione scura
+  L.tileLayer(
+    `https://api.tomtom.com/map/1/tile/basic/night/{z}/{x}/{y}.png?key=${TOMTOM_KEY}`,
+    { maxZoom: 18, attribution: "© TomTom" }
+  ).addTo(mappa);
+
+  // Segnaposto casa (verde) e lavoro (rosso)
+  L.circleMarker([CASA.lat, CASA.lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#34c759", fillOpacity: 1 })
+    .addTo(mappa).bindTooltip("Casa", { permanent: true, direction: "top" });
+  L.circleMarker([LAVORO.lat, LAVORO.lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#ff453a", fillOpacity: 1 })
+    .addTo(mappa).bindTooltip("Lavoro", { permanent: true, direction: "top" });
+
+  aggiornaTraffico();
+
+  window.addEventListener("resize", () => { mappa.invalidateSize(); adattaVista(); });
+}
+
+// Calcola il percorso con il traffico di adesso e mostra i minuti
+async function aggiornaPercorso() {
+  const info = document.getElementById("mappa-info");
+  const andata = new Date().getHours() < ORA_CAMBIO_DIREZIONE;
+  const da = andata ? CASA : LAVORO;
+  const a  = andata ? LAVORO : CASA;
+
+  const url =
+    `https://api.tomtom.com/routing/1/calculateRoute/${da.lat},${da.lon}:${a.lat},${a.lon}/json` +
+    `?key=${TOMTOM_KEY}&traffic=true&travelMode=car&computeTravelTimeFor=all`;
+
+  try {
+    const risposta = await fetch(url);
+    if (!risposta.ok) throw new Error("Errore " + risposta.status);
+    const dati = await risposta.json();
+    const rotta = dati.routes[0];
+    const s = rotta.summary;
+    const punti = rotta.legs.flatMap((l) => l.points.map((p) => [p.latitude, p.longitude]));
+
+    if (lineaPercorso) {
+      lineaPercorso.setLatLngs(punti);
+    } else {
+      lineaPercorso = L.polyline(punti, { color: "#4da3ff", weight: 3, opacity: 0.9 }).addTo(mappa);
+    }
+    if (primoAdattamento) {
+      mappa.invalidateSize();
+      adattaVista();
+      primoAdattamento = false;
+    }
+
+    const minuti = Math.round(s.travelTimeInSeconds / 60);
+    const ritardo = Math.round((s.trafficDelayInSeconds || 0) / 60);
+    const colore = ritardo < 3 ? "#34c759" : ritardo < 10 ? "#ffd60a" : "#ff453a";
+    const oraAgg = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+
+    info.innerHTML = `
+      <div>${andata ? "🏠 Casa → 🏢 Lavoro" : "🏢 Lavoro → 🏠 Casa"}</div>
+      <div class="tempo" style="color:${colore}">${minuti} min</div>
+      <div>${(s.lengthInMeters / 1000).toFixed(1)} km · ritardo ${ritardo} min</div>
+      <div class="dettaglio-ora">Aggiornato alle ${oraAgg}</div>`;
+  } catch (errore) {
+    info.textContent = "Traffico non disponibile";
+    console.error("Errore mappa:", errore);
+  }
+}
+
+creaMappa();
+aggiornaPercorso();
+setInterval(aggiornaPercorso, 10 * 60 * 1000);   // tempo di viaggio ogni 10 minuti
+setInterval(aggiornaTraffico, 10 * 60 * 1000);   // colori del traffico ogni 10 minuti
